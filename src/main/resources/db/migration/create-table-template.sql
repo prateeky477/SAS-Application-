@@ -236,8 +236,86 @@ CREATE TABLE IF NOT EXISTS oauth2_authorization (
 );
 
 
+drop table if exists oauth2_authorization_consent;
+
+
+CREATE TABLE oauth2_authorization_consent (
+    registered_client_id varchar(100) NOT NULL,
+    principal_name        varchar(200) NOT NULL,
+    authorities           varchar(1000) NOT NULL,
+    PRIMARY KEY (registered_client_id, principal_name)
+);
+
+
+
+select * from oauth2_authorization;
+select * from oauth2_authorization_consent;
+
+select * from roles;
+
+select * from permissions;
+
+select * from user_roles;
+
+select * from role_permissions;
+
+insert into permissions (permission_name) values ('READ_MOVIE');
+insert into permissions (permission_name) values ('CREATE_MOVIE');
+insert into permissions (permission_name) values ('UPDATE_MOVIE');
+insert into permissions (permission_name) values ('DELETE_MOVIE');
+insert into permissions (permission_name) values ('SEARCH_MOVIE');
+
+
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT r.role_id, p.permission_id
+FROM roles r, permissions p
+WHERE r.role_name = 'USER'
+  AND p.permission_name IN ('READ_MOVIE', 'SEARCH_MOVIE');
+
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT r.role_id, p.permission_id
+FROM roles r, permissions p
+WHERE r.role_name = 'ADMIN';
+
+
+
+SELECT
+    r.role_name AS role,
+    p.permission_name AS permission
+FROM role_permissions rp
+JOIN roles r
+    ON r.role_id = rp.role_id
+JOIN permissions p
+    ON p.permission_id = rp.permission_id
+ORDER BY r.role_name, p.permission_name;
 
 
 
 
+SELECT * from roles;
+select * from permissions;
+select * from role_permissions;
 
+delete from users where users.username = 'admin';
+
+insert into role_permissions(role_id, permission_id) VALUES(
+    (SELECT role_id FROM roles WHERE role_name = 'ADMIN'),
+    (SELECT permission_id FROM permissions WHERE permission_name = 'READ_MOVIE')
+);
+
+insert into permissions (permission_name) values ('READ_SHOWTIME');
+insert into permissions (permission_name) values ('CREATE_SHOWTIME');
+insert into permissions (permission_name) values ('UPDATE_SHOWTIME');
+insert into permissions (permission_name) values ('DELETE_SHOWTIME');      
+
+insert into role_permissions (role_id, permission_id)
+SELECT r.role_id, p.permission_id
+FROM roles r, permissions p
+WHERE r.role_name = 'USER'
+  AND p.permission_name IN ('READ_SHOWTIME');       
+
+insert into role_permissions (role_id, permission_id)
+SELECT r.role_id, p.permission_id
+FROM roles r, permissions p
+WHERE r.role_name = 'ADMIN' 
+  AND p.permission_name IN ('READ_SHOWTIME', 'CREATE_SHOWTIME', 'UPDATE_SHOWTIME', 'DELETE_SHOWTIME');
